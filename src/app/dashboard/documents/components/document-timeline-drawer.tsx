@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   Building2,
@@ -9,17 +9,17 @@ import {
   RotateCcw,
   Send,
   User,
-} from 'lucide-react';
+} from "lucide-react";
 
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
-} from '@/components/ui/sheet';
-import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { DocumentStatusBadge } from '@/components/common/status-badge';
+} from "@/components/ui/sheet";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { DocumentStatusBadge } from "@/components/common/status-badge";
 
 type TimelineProps = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -48,26 +48,30 @@ export function DocumentTimelineContent({ document }: TimelineProps) {
       ? document.routingHistory
       : [];
 
-  const enrichedRoutes = routes.map((route) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const enrichedRoutes = routes.map((route: any) => {
     const receivedAt = route.receivedAt
       ? new Date(route.receivedAt).getTime()
       : null;
     const completedAt = route.completedAt
       ? new Date(route.completedAt).getTime()
       : null;
-    const durationMs = receivedAt !== null
-      ? Math.max((completedAt ?? now) - receivedAt, 0)
-      : null;
-    const isStuck = durationMs !== null
-      && route.status !== 'COMPLETED'
-      && durationMs > STUCK_THRESHOLD_MS;
+    const durationMs =
+      receivedAt !== null
+        ? Math.max((completedAt ?? now) - receivedAt, 0)
+        : null;
+    const isStuck =
+      durationMs !== null &&
+      route.status !== "COMPLETED" &&
+      durationMs > STUCK_THRESHOLD_MS;
 
     return { ...route, durationMs, isStuck };
   });
 
-  const createdBy = [document.createdBy?.firstName, document.createdBy?.lastName]
-    .filter(Boolean)
-    .join(' ') || 'N/A';
+  const createdBy =
+    [document.createdBy?.firstName, document.createdBy?.lastName]
+      .filter(Boolean)
+      .join(" ") || "N/A";
 
   return (
     <div className="mx-auto max-w-4xl space-y-7">
@@ -75,9 +79,11 @@ export function DocumentTimelineContent({ document }: TimelineProps) {
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#214234] dark:bg-[#102418]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm text-slate-500 dark:text-[#A9C5B6]">Current Status</p>
+            <p className="text-sm text-slate-500 dark:text-[#A9C5B6]">
+              Current Status
+            </p>
             <h3 className="mt-1 text-xl font-bold text-slate-900 dark:text-[#F3F8F3]">
-              {document.currentStatus?.name?.replaceAll('_', ' ') ?? 'N/A'}
+              {document.currentStatus?.name?.replaceAll("_", " ") ?? "N/A"}
             </h3>
           </div>
           {document.currentStatus?.name && (
@@ -89,7 +95,9 @@ export function DocumentTimelineContent({ document }: TimelineProps) {
       {/* DOCUMENT DETAILS */}
       <section className="space-y-4">
         <div>
-          <h3 className="text-lg font-black text-slate-900 dark:text-[#F3F8F3]">Document Details</h3>
+          <h3 className="text-lg font-black text-slate-900 dark:text-[#F3F8F3]">
+            Document Details
+          </h3>
           <p className="mt-1 text-sm text-slate-500 dark:text-[#A9C5B6]">
             Key dates and the office currently responsible for this document.
           </p>
@@ -98,27 +106,36 @@ export function DocumentTimelineContent({ document }: TimelineProps) {
           <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-[#214234] dark:bg-[#102418]">
             <Building2 className="h-5 w-5 shrink-0 text-slate-500 dark:text-[#A9C5B6]" />
             <div className="min-w-0">
-              <p className="text-xs text-slate-500 dark:text-[#A9C5B6]">Current Office</p>
+              <p className="text-xs text-slate-500 dark:text-[#A9C5B6]">
+                Current Office
+              </p>
               <p className="mt-1 break-words font-semibold text-slate-900 dark:text-[#F3F8F3]">
-                {document.currentOffice?.officeName ?? 'N/A'}
+                {document.currentOffice?.officeName ?? "N/A"}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-[#214234] dark:bg-[#102418]">
             <User className="h-5 w-5 shrink-0 text-slate-500 dark:text-[#A9C5B6]" />
             <div className="min-w-0">
-              <p className="text-xs text-slate-500 dark:text-[#A9C5B6]">Created By</p>
-              <p className="mt-1 break-words font-semibold text-slate-900 dark:text-[#F3F8F3]">{createdBy}</p>
+              <p className="text-xs text-slate-500 dark:text-[#A9C5B6]">
+                Created By
+              </p>
+              <p className="mt-1 break-words font-semibold text-slate-900 dark:text-[#F3F8F3]">
+                {createdBy}
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-[#214234] dark:bg-[#102418]">
             <Calendar className="h-5 w-5 shrink-0 text-slate-500 dark:text-[#A9C5B6]" />
             <div className="min-w-0">
-              <p className="text-xs text-slate-500 dark:text-[#A9C5B6]">Created Date</p>
+              <p className="text-xs text-slate-500 dark:text-[#A9C5B6]">
+                Created Date
+              </p>
               <p className="mt-1 break-words font-semibold text-slate-900 dark:text-[#F3F8F3]">
-                {document.createdAt && !Number.isNaN(new Date(document.createdAt).getTime())
+                {document.createdAt &&
+                !Number.isNaN(new Date(document.createdAt).getTime())
                   ? new Date(document.createdAt).toLocaleString()
-                  : 'N/A'}
+                  : "N/A"}
               </p>
             </div>
           </div>
@@ -129,13 +146,19 @@ export function DocumentTimelineContent({ document }: TimelineProps) {
       <section>
         <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h3 className="text-lg font-black text-slate-900 dark:text-[#F3F8F3]">Routing Timeline</h3>
+            <h3 className="text-lg font-black text-slate-900 dark:text-[#F3F8F3]">
+              Routing Timeline
+            </h3>
             <p className="mt-1 text-sm text-slate-500 dark:text-[#A9C5B6]">
-              Follow the document's movement between offices.
+              Follow the document&apos;s movement between offices.
             </p>
           </div>
-          <Badge variant="outline" className="rounded-full border-slate-200 bg-white text-slate-600 dark:border-[#214234] dark:bg-[#102418] dark:text-[#A9C5B6]">
-            {enrichedRoutes.length} {enrichedRoutes.length === 1 ? 'routing event' : 'routing events'}
+          <Badge
+            variant="outline"
+            className="rounded-full border-slate-200 bg-white text-slate-600 dark:border-[#214234] dark:bg-[#102418] dark:text-[#A9C5B6]"
+          >
+            {enrichedRoutes.length}{" "}
+            {enrichedRoutes.length === 1 ? "routing event" : "routing events"}
           </Badge>
         </div>
 
@@ -147,80 +170,109 @@ export function DocumentTimelineContent({ document }: TimelineProps) {
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-[#214234] dark:bg-[#102418]">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="font-bold text-slate-900 dark:text-[#F3F8F3]">Document Created</h4>
-                <Badge className="rounded-full bg-blue-100 text-blue-700 hover:bg-blue-100">CREATED</Badge>
+                <h4 className="font-bold text-slate-900 dark:text-[#F3F8F3]">
+                  Document Created
+                </h4>
+                <Badge className="rounded-full bg-blue-100 text-blue-700 hover:bg-blue-100">
+                  CREATED
+                </Badge>
               </div>
-              <p className="mt-2 text-sm text-slate-500 dark:text-[#A9C5B6]">Created by {createdBy}</p>
-              {document.createdAt && !Number.isNaN(new Date(document.createdAt).getTime()) && (
-                <p className="mt-1 flex items-center gap-2 text-xs text-slate-400">
-                  <Clock3 className="h-3.5 w-3.5" />
-                  {new Date(document.createdAt).toLocaleString()}
-                </p>
-              )}
+              <p className="mt-2 text-sm text-slate-500 dark:text-[#A9C5B6]">
+                Created by {createdBy}
+              </p>
+              {document.createdAt &&
+                !Number.isNaN(new Date(document.createdAt).getTime()) && (
+                  <p className="mt-1 flex items-center gap-2 text-xs text-slate-400">
+                    <Clock3 className="h-3.5 w-3.5" />
+                    {new Date(document.createdAt).toLocaleString()}
+                  </p>
+                )}
             </div>
           </div>
 
           {enrichedRoutes.length === 0 && (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 p-5 text-sm text-slate-500 dark:border-[#315844] dark:bg-[#102418]/70 dark:text-[#A9C5B6]">
-              No routing activity has been recorded yet. Routing events will appear here as the document moves between offices.
+              No routing activity has been recorded yet. Routing events will
+              appear here as the document moves between offices.
             </div>
           )}
 
-          {enrichedRoutes.map((route, index: number) => (
-            <div key={route.id ?? `${route.sentAt ?? 'route'}-${index}`} className="relative">
-              <div className="absolute -left-[34px] flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100 ring-4 ring-[#F8FAF6] dark:bg-emerald-900/40 dark:ring-[#07150D]">
-                {route.status === 'RETURNED' ? (
-                  <RotateCcw className="h-4 w-4 text-amber-600" />
-                ) : route.status === 'RECEIVED' ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                ) : (
-                  <Send className="h-4 w-4 text-blue-600" />
-                )}
-              </div>
-
-              <div className={`rounded-2xl border bg-white p-4 shadow-sm dark:border-[#214234] dark:bg-[#102418] ${route.isStuck ? 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-900/20' : 'border-slate-200'}`}>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="font-bold text-slate-900 dark:text-[#F3F8F3]">
-                    {route.fromOffice?.officeName ?? 'Unknown office'} → {route.toOffice?.officeName ?? 'Unknown office'}
-                  </h4>
-                  <DocumentStatusBadge status={route.documentStatus ?? 'ON_PROCESS'} />
+          {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            enrichedRoutes.map((route: any, index: number) => (
+              <div
+                key={route.id ?? `${route.sentAt ?? "route"}-${index}`}
+                className="relative"
+              >
+                <div className="absolute -left-[34px] flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100 ring-4 ring-[#F8FAF6] dark:bg-emerald-900/40 dark:ring-[#07150D]">
+                  {route.status === "RETURNED" ? (
+                    <RotateCcw className="h-4 w-4 text-amber-600" />
+                  ) : route.status === "RECEIVED" ? (
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                  ) : (
+                    <Send className="h-4 w-4 text-blue-600" />
+                  )}
                 </div>
 
-                <div className="mt-3 space-y-2 text-sm text-slate-500 dark:text-[#A9C5B6]">
-                  <p>
-                    Sent by: {[route.sentBy?.firstName, route.sentBy?.lastName].filter(Boolean).join(' ') || 'N/A'}
-                  </p>
-                  {route.receivedBy && (
-                    <p>
-                      Received by: {[route.receivedBy.firstName, route.receivedBy.lastName].filter(Boolean).join(' ') || 'N/A'}
-                    </p>
-                  )}
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <p className="flex items-center gap-2">
-                      <Clock3 className="h-4 w-4" />
-                      {route.sentAt && !Number.isNaN(new Date(route.sentAt).getTime())
-                        ? new Date(route.sentAt).toLocaleString()
-                        : 'Date not available'}
-                    </p>
-                    <p className="flex items-center gap-2">
-                      <Clock3 className="h-4 w-4" />
-                      Stayed in office: <span className="font-semibold text-slate-700 dark:text-[#F3F8F3]">{formatDuration(route.durationMs)}</span>
-                    </p>
+                <div
+                  className={`rounded-2xl border bg-white p-4 shadow-sm dark:border-[#214234] dark:bg-[#102418] ${route.isStuck ? "border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-900/20" : "border-slate-200"}`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="font-bold text-slate-900 dark:text-[#F3F8F3]">
+                      {route.fromOffice?.officeName ?? "Unknown office"} →{" "}
+                      {route.toOffice?.officeName ?? "Unknown office"}
+                    </h4>
+                    <DocumentStatusBadge
+                      status={route.documentStatus ?? "ON_PROCESS"}
+                    />
                   </div>
-                  {route.remarks && (
-                    <div className="mt-3 rounded-xl bg-slate-50 p-3 text-slate-700 dark:bg-[#173227] dark:text-[#D7E8DD]">
-                      {route.remarks}
-                    </div>
-                  )}
-                  {route.isStuck && (
-                    <p className="text-right text-xs font-semibold text-red-600 dark:text-red-400">
-                      ⚠ Pending for more than 3 days
+
+                  <div className="mt-3 space-y-2 text-sm text-slate-500 dark:text-[#A9C5B6]">
+                    <p>
+                      Sent by:{" "}
+                      {[route.sentBy?.firstName, route.sentBy?.lastName]
+                        .filter(Boolean)
+                        .join(" ") || "N/A"}
                     </p>
-                  )}
+                    {route.receivedBy && (
+                      <p>
+                        Received by:{" "}
+                        {[route.receivedBy.firstName, route.receivedBy.lastName]
+                          .filter(Boolean)
+                          .join(" ") || "N/A"}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <p className="flex items-center gap-2">
+                        <Clock3 className="h-4 w-4" />
+                        {route.sentAt &&
+                        !Number.isNaN(new Date(route.sentAt).getTime())
+                          ? new Date(route.sentAt).toLocaleString()
+                          : "Date not available"}
+                      </p>
+                      <p className="flex items-center gap-2">
+                        <Clock3 className="h-4 w-4" />
+                        Stayed in office:{" "}
+                        <span className="font-semibold text-slate-700 dark:text-[#F3F8F3]">
+                          {formatDuration(route.durationMs)}
+                        </span>
+                      </p>
+                    </div>
+                    {route.remarks && (
+                      <div className="mt-3 rounded-xl bg-slate-50 p-3 text-slate-700 dark:bg-[#173227] dark:text-[#D7E8DD]">
+                        {route.remarks}
+                      </div>
+                    )}
+                    {route.isStuck && (
+                      <p className="text-right text-xs font-semibold text-red-600 dark:text-red-400">
+                        ⚠ Pending for more than 3 days
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))
+          }
         </div>
       </section>
     </div>
@@ -228,7 +280,11 @@ export function DocumentTimelineContent({ document }: TimelineProps) {
 }
 
 /** Legacy standalone timeline drawer. Kept for backward compatibility. */
-export function DocumentTimelineDrawer({ open, onOpenChange, document }: DrawerProps) {
+export function DocumentTimelineDrawer({
+  open,
+  onOpenChange,
+  document,
+}: DrawerProps) {
   if (!document) return null;
 
   return (
@@ -241,7 +297,9 @@ export function DocumentTimelineDrawer({ open, onOpenChange, document }: DrawerP
             </div>
             <div>
               <span>{document.title}</span>
-              <p className="mt-1 text-sm font-normal text-slate-500 dark:text-[#A9C5B6]">{document.trackingNumber}</p>
+              <p className="mt-1 text-sm font-normal text-slate-500 dark:text-[#A9C5B6]">
+                {document.trackingNumber}
+              </p>
             </div>
           </SheetTitle>
         </SheetHeader>
@@ -256,7 +314,7 @@ export function DocumentTimelineDrawer({ open, onOpenChange, document }: DrawerP
 }
 
 function formatDuration(ms: number | null) {
-  if (ms === null || !Number.isFinite(ms)) return 'N/A';
+  if (ms === null || !Number.isFinite(ms)) return "N/A";
   const minutes = Math.floor(ms / (1000 * 60));
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
