@@ -7,6 +7,7 @@ export type Office = {
   organizationUnitId: string;
   createdAt: string;
   users?: OfficeUserAssignment[];
+  isAllowedTransactionsPage?: boolean;
 };
 
 export type OfficeUserAssignment = {

@@ -14,6 +14,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
+import { Switch } from "@/components/ui/switch";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Office, OfficeUserAssignment } from "@/types/office";
@@ -56,6 +58,7 @@ export default function OfficeDialog({ onSuccess, office }: Props) {
     description: office?.description || "",
     officeHeadUserId:
       office?.users?.find((item) => item.isOfficeHead)?.userId || "",
+    isAllowedTransactionsPage: office?.isAllowedTransactionsPage ?? false,
   });
 
   /*
@@ -113,6 +116,7 @@ export default function OfficeDialog({ onSuccess, office }: Props) {
           category: "REGULAR",
           description: "",
           officeHeadUserId: "",
+          isAllowedTransactionsPage: false,
         });
       }
     } catch (error) {
@@ -276,6 +280,25 @@ export default function OfficeDialog({ onSuccess, office }: Props) {
                   ? "No users are assigned to this office yet."
                   : "Create the office and assign users first before selecting its head."}
             </p>
+          </div>
+
+          <div className="flex items-center justify-between rounded-xl border p-4">
+            <div className="space-y-1">
+              <Label>Allow Transactions Page</Label>
+              <p className="text-xs text-muted-foreground">
+                Allow users assigned to this office to access Transactions.
+              </p>
+            </div>
+
+            <Switch
+              checked={formData.isAllowedTransactionsPage}
+              onCheckedChange={(checked) =>
+                setFormData({
+                  ...formData,
+                  isAllowedTransactionsPage: checked,
+                })
+              }
+            />
           </div>
 
           {/* CATEGORY */}

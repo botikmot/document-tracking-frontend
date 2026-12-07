@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
+import { useState } from "react";
 
 import {
   ArrowRight,
@@ -8,30 +8,32 @@ import {
   Clock3,
   FileText,
   Search,
-} from 'lucide-react';
+  Inbox,
+} from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+
+import { Button } from "@/components/ui/button";
+
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+import { Input } from "@/components/ui/input";
+
+import { api } from "@/lib/axios";
+import { RouteDocumentDialog } from "../../documents/components/route-document-dialog";
+import { useNotificationStore } from "@/store/notification.store";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 import {
-  Badge,
-} from '@/components/ui/badge';
-
-import {
-  Button,
-} from '@/components/ui/button';
-
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-
-import {
-  Input,
-} from '@/components/ui/input';
-
-import { api } from '@/lib/axios';
-import { RouteDocumentDialog } from '../../documents/components/route-document-dialog';
-import { useNotificationStore } from '@/store/notification.store';
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export function IncomingDocumentsTable({
   routes,
@@ -48,95 +50,124 @@ export function IncomingDocumentsTable({
   loading: boolean;
   onRefresh: () => void;
   page: number;
-  setPage: (
-    page: number,
-  ) => void;
+  setPage: (page: number) => void;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   meta: any;
   search: string;
-  setSearch: (
-    value: string,
-  ) => void;
+  setSearch: (value: string) => void;
 }) {
-  const [
-    receivingId,
-    setReceivingId,
-  ] = useState<
-    string | null
-  >(null);
+  const router = useRouter();
 
+  const [receivingId, setReceivingId] = useState<string | null>(null);
 
   const { markAsRead, notifications } = useNotificationStore();
 
-  const getDeadlineInfo = (
-    deadline: string,
-    status?: string,
-  ) => {
+  const [documentToReceiveId, setDocumentToReceiveId] = useState<string | null>(
+    null,
+  );
+
+  const getDeadlineInfo = (deadline: string, status?: string) => {
     if (!deadline) {
       return null;
     }
 
     const now = new Date();
 
-    const deadlineDate =
-      new Date(deadline);
+    const deadlineDate = new Date(deadline);
 
-    const diffMs =
-      deadlineDate.getTime() -
-      now.getTime();
+    const diffMs = deadlineDate.getTime() - now.getTime();
 
     if (diffMs <= 0) {
-      if (status?.toUpperCase() === 'COMPLETED') {
+      if (status?.toUpperCase() === "COMPLETED") {
         return null;
       }
 
       return {
-        text: 'Overdue',
-        className:
-          'bg-red-100 text-red-700 border-red-200',
+        text: "Overdue",
+        className: "bg-red-100 text-red-700 border-red-200",
       };
     }
 
-    const diffHours = Math.floor(
-      diffMs /
-        (1000 * 60 * 60),
-    );
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
 
-    const diffDays = Math.floor(
-      diffHours / 24,
-    );
+    const diffDays = Math.floor(diffHours / 24);
 
     if (diffHours < 24) {
       return {
-        text: `${diffHours} hour${
-          diffHours > 1
-            ? 's'
-            : ''
-        } remaining`,
+        text: `${diffHours} hour${diffHours > 1 ? "s" : ""} remaining`,
         className:
-          'bg-orange-100 text-orange-700 border-orange-200 animate-pulse',
+          "bg-orange-100 text-orange-700 border-orange-200 animate-pulse",
       };
     }
 
     if (diffDays <= 3) {
       return {
-        text: `${diffDays} day${
-          diffDays > 1
-            ? 's'
-            : ''
-        } remaining`,
-        className:
-          'bg-amber-100 text-amber-700 border-amber-200',
+        text: `${diffDays} day${diffDays > 1 ? "s" : ""} remaining`,
+        className: "bg-amber-100 text-amber-700 border-amber-200",
       };
     }
 
     return {
       text: `${diffDays} days remaining`,
-      className:
-        'bg-emerald-100 text-emerald-700 border-emerald-200',
+      className: "bg-emerald-100 text-emerald-700 border-emerald-200",
     };
   };
 
+  const handleConfirmReceive = async () => {
+    if (!documentToReceiveId) return;
+
+    const documentId = documentToReceiveId;
+
+    try {
+      setReceivingId(documentId);
+
+      await api.post(`/documents/${documentId}/receive`);
+
+      // Mark related notification as read
+      const notification = notifications.find(
+        (n) => n.documentId === documentId,
+      );
+
+      if (notification) {
+        try {
+          await api.patch(`/notifications/${notification.id}/read`);
+
+          markAsRead(notification.id);
+        } catch (notificationError) {
+          console.error(
+            "Failed to mark notification as read:",
+            notificationError,
+          );
+        }
+      }
+
+      // Close confirmation dialog
+      setDocumentToReceiveId(null);
+
+      // Refresh Incoming list
+      onRefresh();
+
+      // Show success toast
+      toast.success("Document received successfully!", {
+        description: "This document is now available in your Pending page.",
+        action: {
+          label: "Go to Pending",
+          onClick: () => {
+            router.push("/dashboard/pending");
+          },
+        },
+        duration: 5000,
+      });
+    } catch (error) {
+      console.error("Failed to receive document:", error);
+
+      toast.error("Failed to receive document.", {
+        description: "Please try again or contact your system administrator.",
+      });
+    } finally {
+      setReceivingId(null);
+    }
+  };
 
   if (loading) {
     return (
@@ -161,8 +192,8 @@ export function IncomingDocumentsTable({
             </CardTitle>
 
             <p className="mt-2 text-slate-500 dark:text-[#A9C5B6]">
-              Receive, monitor, and manage routed documents from
-              connected offices.
+              Receive, monitor, and manage routed documents from connected
+              offices.
             </p>
           </div>
 
@@ -175,9 +206,7 @@ export function IncomingDocumentsTable({
               className="h-14 rounded-2xl border-0 bg-slate-100 pl-12 shadow-sm transition-colors focus-visible:ring-2 focus-visible:ring-green-500 dark:bg-[#173227] dark:text-[#F3F8F3] dark:placeholder:text-[#7FA18E]"
               value={search}
               onChange={(e) => {
-                setSearch(
-                  e.target.value,
-                );
+                setSearch(e.target.value);
 
                 setPage(1);
               }}
@@ -191,27 +220,18 @@ export function IncomingDocumentsTable({
       {/* ====================================== */}
       <CardContent className="space-y-5 p-6">
         {routes.map((route) => {
-          const doc =
-            route.document;
+          const doc = route.document;
 
-          const canRoute = [
-            'DRAFT',
-            'PENDING',
-            'REJECTED',
-          ].includes(
-            doc.currentStatus
-              ?.name,
+          const canRoute = ["DRAFT", "PENDING", "REJECTED"].includes(
+            doc.currentStatus?.name,
           );
 
-          const canReceive =
-            doc.currentStatus
-              ?.name ===
-            'IN_TRANSIT';
+          const canReceive = doc.currentStatus?.name === "IN_TRANSIT";
 
-          const deadlineInfo =
-              getDeadlineInfo(
-                doc.deadline, doc.currentStatus?.name
-              );
+          const deadlineInfo = getDeadlineInfo(
+            doc.deadline,
+            doc.currentStatus?.name,
+          );
 
           return (
             <div
@@ -233,56 +253,38 @@ export function IncomingDocumentsTable({
                       </h3>
 
                       <Badge className="rounded-full bg-blue-100 px-4 py-1 text-blue-700">
-                        {
-                          doc
-                            .documentType
-                            ?.name
-                        }
+                        {doc.documentType?.name}
                       </Badge>
 
                       {deadlineInfo && (
                         <div
                           className={`rounded-full border px-4 py-1 text-sm font-bold ${deadlineInfo.className}`}
                         >
-                          {
-                            deadlineInfo.text
-                          }
+                          {deadlineInfo.text}
                         </div>
                       )}
-
                     </div>
 
                     {/* META */}
                     <div className="mt-4 flex flex-wrap items-center gap-6 text-sm text-slate-500 dark:text-[#A9C5B6]">
                       <div className="rounded-full bg-slate-200 px-4 py-1 font-medium text-slate-700 dark:bg-[#214234] dark:text-[#D7E8DD]">
-                        {
-                          doc.trackingNumber
-                        }
+                        {doc.trackingNumber}
                       </div>
 
                       <div className="flex items-center gap-2">
                         <Building2 className="h-4 w-4" />
 
-                        {
-                          route
-                            .fromOffice
-                            ?.officeName
-                        }
+                        {route.fromOffice?.officeName}
                       </div>
 
                       <div className="flex items-center gap-2">
                         <ArrowRight className="h-4 w-4" />
 
-                        {
-                          route
-                            .toOffice
-                            ?.officeName
-                        }
+                        {route.toOffice?.officeName}
                       </div>
 
                       <div className="flex items-center gap-2">
                         <Clock3 className="h-4 w-4" />
-
                         Awaiting receiving
                       </div>
                     </div>
@@ -292,11 +294,8 @@ export function IncomingDocumentsTable({
                       <div className="mt-5 rounded-2xl border border-blue-100 bg-blue-50 px-5 py-4 text-sm text-slate-700 transition-colors dark:border-blue-700 dark:bg-blue-900/20 dark:text-[#D7E8DD]">
                         <span className="font-bold text-blue-700 dark:text-blue-300">
                           Remarks:
-                        </span>
-                        {' '}
-                        {
-                          route.remarks
-                        }
+                        </span>{" "}
+                        {route.remarks}
                       </div>
                     )}
                   </div>
@@ -310,67 +309,27 @@ export function IncomingDocumentsTable({
 
                   {canRoute && (
                     <div
-                      onClick={(
-                        e,
-                      ) => {
+                      onClick={(e) => {
                         e.stopPropagation();
                       }}
                     >
                       <RouteDocumentDialog
-                        documentId={
-                          doc.id
-                        }
+                        documentId={doc.id}
                         title={route.title}
-                        onSuccess={
-                          onRefresh
-                        }
+                        onSuccess={onRefresh}
                       />
                     </div>
                   )}
 
                   {canReceive && (
                     <Button
-                      disabled={
-                        receivingId ===
-                        route.documentId
-                      }
+                      disabled={receivingId === route.documentId}
                       className="h-12 cursor-pointer rounded-2xl bg-gradient-to-r from-green-600 to-emerald-600 px-6 text-white shadow-lg transition-all hover:from-green-700 hover:to-emerald-700 dark:shadow-[0_0_20px_rgba(34,197,94,0.25)]"
-                      onClick={async () => {
-                        try {
-                          setReceivingId(
-                            route.documentId,
-                          );
-
-                          await api.post(
-                            `/documents/${route.documentId}/receive`,
-                          );
-
-                          const notification = notifications.find(n => n.documentId === route.documentId);
-                          if(notification) {
-                            await api.patch(
-                              `/notifications/${notification.id}/read`,
-                            );
-                            markAsRead(notification.id);
-                          }
-                          
-                          onRefresh();
-                        } catch (
-                          error
-                        ) {
-                          console.error(
-                            error,
-                          );
-                        } finally {
-                          setReceivingId(
-                            null,
-                          );
-                        }
+                      onClick={() => {
+                        setDocumentToReceiveId(route.documentId);
                       }}
                     >
-                      {receivingId ===
-                      route.documentId
-                        ? 'Receiving...'
-                        : 'Receive Document'}
+                      Receive Document
                     </Button>
                   )}
                 </div>
@@ -383,19 +342,14 @@ export function IncomingDocumentsTable({
       {/* PAGINATION */}
       <div className="flex items-center justify-between border-t border-slate-100 p-6 transition-colors dark:border-[#214234]">
         <p className="text-sm text-slate-500 dark:text-[#A9C5B6]">
-          Page {meta?.page ?? 1} of{' '}
-          {meta?.totalPages ?? 1}
+          Page {meta?.page ?? 1} of {meta?.totalPages ?? 1}
         </p>
 
         <div className="flex items-center gap-3">
           <Button
             variant="outline"
-            disabled={
-              page <= 1
-            }
-            onClick={() =>
-              setPage(page - 1)
-            }
+            disabled={page <= 1}
+            onClick={() => setPage(page - 1)}
             className="dark:border-[#214234] dark:bg-[#173227] dark:text-[#F3F8F3] dark:hover:bg-[#214234]"
           >
             Previous
@@ -403,20 +357,55 @@ export function IncomingDocumentsTable({
 
           <Button
             variant="outline"
-            disabled={
-              page >=
-              (meta?.totalPages ??
-                1)
-            }
-            onClick={() =>
-              setPage(page + 1)
-            }
+            disabled={page >= (meta?.totalPages ?? 1)}
+            onClick={() => setPage(page + 1)}
             className="dark:border-[#214234] dark:bg-[#173227] dark:text-[#F3F8F3] dark:hover:bg-[#214234]"
           >
             Next
           </Button>
         </div>
       </div>
+
+      <AlertDialog
+        open={Boolean(documentToReceiveId)}
+        onOpenChange={(open) => {
+          if (!open && !receivingId) {
+            setDocumentToReceiveId(null);
+          }
+        }}
+      >
+        <AlertDialogContent className="rounded-2xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <Inbox className="h-5 w-5 text-emerald-600" />
+              Receive Document?
+            </AlertDialogTitle>
+
+            <AlertDialogDescription>
+              Are you sure you want to receive this document? By confirming,
+              this document will be officially transferred to your office and
+              will become available in your Pending page.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              disabled={receivingId !== null}
+              className="rounded-xl"
+            >
+              Cancel
+            </AlertDialogCancel>
+
+            <Button
+              onClick={() => void handleConfirmReceive()}
+              disabled={receivingId !== null}
+              className="rounded-xl bg-emerald-600 text-white hover:bg-emerald-700"
+            >
+              {receivingId ? "Receiving..." : "Confirm Receive"}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }

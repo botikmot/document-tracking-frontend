@@ -122,6 +122,8 @@ export const useAuthStore = create<AuthState>((set) => ({
               officeName: item.office?.officeName,
               officeCode: item.office?.officeCode,
               isOfficeHead: item.isOfficeHead,
+              isAllowedTransactionsPage:
+                item.office?.isAllowedTransactionsPage ?? false,
             }),
           ) ?? [],
       };
