@@ -1,45 +1,30 @@
-'use client';
+"use client";
 
-import {
-  Bell,
-  Lock,
-  Palette,
-  Settings,
-  Shield,
-  User,
-} from 'lucide-react';
+import { Bell, Lock, Palette, Settings, Shield, User } from "lucide-react";
 
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '@/components/ui/avatar';
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Camera,
   //Upload,
   Loader2,
-} from 'lucide-react';
-import { toast } from 'sonner';
-import { api } from '@/lib/axios';
-import {
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
-import { MobileSidebar } from '@/components/layout/mobile-sidebar';
-import { useTheme } from 'next-themes';
-import { useSettingsStore } from '@/store/settings.store';
+} from "lucide-react";
+import { toast } from "sonner";
+import { api } from "@/lib/axios";
+import { useEffect, useRef, useState } from "react";
+import { MobileSidebar } from "@/components/layout/mobile-sidebar";
+import { useTheme } from "next-themes";
+import { useSettingsStore } from "@/store/settings.store";
 
 type UserSettings = {
   emailNotifications: boolean;
@@ -54,54 +39,39 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(false);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [user, setUser] = useState<any>(null);
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [email, setEmail] = useState('');
-  const [username, setUsername] = useState('');
-  const [mobileNumber, setMobileNumber] = useState('');
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
+  const [mobileNumber, setMobileNumber] = useState("");
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
-  const [previewImage, setPreviewImage] = useState('');
+  const [previewImage, setPreviewImage] = useState("");
   const [passwordOpen, setPasswordOpen] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [changingPassword, setChangingPassword] = useState(false);
-  
-  const {
-    settings,
-    setSettings,
-  } = useSettingsStore();
+
+  const { settings, setSettings } = useSettingsStore();
 
   const { setTheme } = useTheme();
 
   const fetchProfile = async () => {
     try {
-      const { data } =
-        await api.get(
-          '/users/profile/me',
-        );
+      const { data } = await api.get("/users/profile/me");
 
-      console.log('profile:', data)
+      //console.log("profile:", data);
       setUser(data);
 
-      setFirstName(
-        data.firstName,
-      );
+      setFirstName(data.firstName);
 
-      setLastName(
-        data.lastName,
-      );
+      setLastName(data.lastName);
 
       setEmail(data.email);
 
-      setUsername(
-        data.username,
-      );
+      setUsername(data.username);
 
-      setMobileNumber(
-        data.mobileNumber ??
-          '',
-      );
+      setMobileNumber(data.mobileNumber ?? "");
     } catch (error) {
       console.error(error);
     }
@@ -109,9 +79,9 @@ export default function SettingsPage() {
 
   const fetchSettings = async () => {
     try {
-      const { data } = await api.get('/settings/me');
+      const { data } = await api.get("/settings/me");
 
-      console.log('settings:', data);
+      console.log("settings:", data);
 
       setSettings({
         emailNotifications: data.emailNotifications,
@@ -119,29 +89,21 @@ export default function SettingsPage() {
         darkMode: data.darkMode,
         notificationSounds: data.notificationSounds,
       });
-      setTheme(data.darkMode ? 'dark' : 'light');
+      setTheme(data.darkMode ? "dark" : "light");
     } catch (error) {
       console.error(error);
     }
   };
 
   useEffect(() => {
-    const load =
-      async () => {
-        await Promise.all([
-          fetchProfile(),
-          fetchSettings(),
-        ]);
-      };
+    const load = async () => {
+      await Promise.all([fetchProfile(), fetchSettings()]);
+    };
 
     void load();
   }, []);
 
-
-  const updateSetting = async (
-    key: keyof UserSettings,
-    value: boolean,
-  ) => {
+  const updateSetting = async (key: keyof UserSettings, value: boolean) => {
     const updated = {
       ...settings,
       [key]: value,
@@ -149,211 +111,143 @@ export default function SettingsPage() {
 
     setSettings(updated);
 
-    if (key === 'darkMode') {
-      setTheme(value ? 'dark' : 'light');
+    if (key === "darkMode") {
+      setTheme(value ? "dark" : "light");
     }
 
-    await api.patch('/settings', updated);
+    await api.patch("/settings", updated);
   };
 
+  const handleUpdateProfile = async () => {
+    try {
+      setLoading(true);
 
-  const handleUpdateProfile =
-    async () => {
-      try {
-        setLoading(true);
+      await api.patch("/users/profile", {
+        firstName,
+        lastName,
+        email,
+        username,
+        mobileNumber,
+      });
 
-        await api.patch(
-          '/users/profile',
-          {
-            firstName,
-            lastName,
-            email,
-            username,
-            mobileNumber,
+      toast.success("Profile updated");
+
+      await fetchProfile();
+
+      setProfileOpen(false);
+    } catch {
+      toast.error("Failed to update profile");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    setPreviewImage(URL.createObjectURL(file));
+
+    try {
+      setUploadingPhoto(true);
+
+      /**
+       * Delete old photo first
+       */
+      if (user?.profileImageId) {
+        await fetch("/api/upload/delete", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
           },
-        );
-
-        toast.success(
-          'Profile updated',
-        );
-
-        await fetchProfile();
-
-        setProfileOpen(false);
-      } catch {
-        toast.error(
-          'Failed to update profile',
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-
-  const handlePhotoUpload =
-    async (
-      e: React.ChangeEvent<HTMLInputElement>,
-    ) => {
-      const file =
-        e.target.files?.[0];
-
-      if (!file) return;
-
-      setPreviewImage(URL.createObjectURL(file),);
-
-      try {
-        setUploadingPhoto(true);
-
-        /**
-         * Delete old photo first
-         */
-        if (
-          user?.profileImageId
-        ) {
-          await fetch(
-            '/api/upload/delete',
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type':
-                  'application/json',
-              },
-              body: JSON.stringify({
-                publicId:
-                  user.profileImageId,
-              }),
-            },
-          );
-        }
-
-        /**
-         * Upload new image
-         */
-        const formData =
-          new FormData();
-
-        formData.append(
-          'file',
-          file,
-        );
-
-        formData.append(
-          'folder',
-          'users/profile-pictures',
-        );
-
-        const uploadRes =
-          await fetch(
-            '/api/upload',
-            {
-              method: 'POST',
-              body: formData,
-            },
-          );
-
-        const uploadData =
-          await uploadRes.json();
-        console.log(uploadData)
-        /**
-         * Save image to user
-         */
-        await api.patch(
-          '/users/profile',
-          {
-            profileImageUrl:
-              uploadData.url,
-
-            profileImageId:
-              uploadData.public_id,
-          },
-        );
-
-        toast.success(
-          'Profile photo updated',
-        );
-
-        await fetchProfile();
-      } catch (error) {
-        console.error(error);
-
-        toast.error(
-          'Failed to upload photo',
-        );
-      } finally {
-        setUploadingPhoto(false);
-
-        if (
-          fileInputRef.current
-        ) {
-          fileInputRef.current.value =
-            '';
-        }
-      }
-    };
-
-  const handleChangePassword =
-    async () => {
-      if (
-        newPassword !==
-        confirmPassword
-      ) {
-        toast.error(
-          'Passwords do not match',
-        );
-
-        return;
+          body: JSON.stringify({
+            publicId: user.profileImageId,
+          }),
+        });
       }
 
-      try {
-        setChangingPassword(
-          true,
-        );
+      /**
+       * Upload new image
+       */
+      const formData = new FormData();
 
-        await api.patch(
-          '/users/change-password',
-          {
-            currentPassword,
-            newPassword,
-          },
-        );
+      formData.append("file", file);
 
-        toast.success(
-          'Password changed successfully',
-        );
+      formData.append("folder", "users/profile-pictures");
 
-        setCurrentPassword(
-          '',
-        );
+      const uploadRes = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
 
-        setNewPassword('');
+      const uploadData = await uploadRes.json();
+      console.log(uploadData);
+      /**
+       * Save image to user
+       */
+      await api.patch("/users/profile", {
+        profileImageUrl: uploadData.url,
 
-        setConfirmPassword(
-          '',
-        );
+        profileImageId: uploadData.public_id,
+      });
 
-        setPasswordOpen(
-          false,
-        );
+      toast.success("Profile photo updated");
+
+      await fetchProfile();
+    } catch (error) {
+      console.error(error);
+
+      toast.error("Failed to upload photo");
+    } finally {
+      setUploadingPhoto(false);
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
+  const handleChangePassword = async () => {
+    if (newPassword !== confirmPassword) {
+      toast.error("Passwords do not match");
+
+      return;
+    }
+
+    try {
+      setChangingPassword(true);
+
+      await api.patch("/users/change-password", {
+        currentPassword,
+        newPassword,
+      });
+
+      toast.success("Password changed successfully");
+
+      setCurrentPassword("");
+
+      setNewPassword("");
+
+      setConfirmPassword("");
+
+      setPasswordOpen(false);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } catch (error: any) {
-        toast.error(
-          error?.response?.data
-            ?.message ||
-            'Failed to change password',
-        );
-      } finally {
-        setChangingPassword(
-          false,
-        );
-      }
-    };
+    } catch (error: any) {
+      toast.error(
+        error?.response?.data?.message || "Failed to change password",
+      );
+    } finally {
+      setChangingPassword(false);
+    }
+  };
 
   const passwordStrength =
     newPassword.length >= 12
-      ? 'Strong'
+      ? "Strong"
       : newPassword.length >= 8
-        ? 'Medium'
-        : 'Weak';
+        ? "Medium"
+        : "Weak";
 
   return (
     <main className="relative flex-1 overflow-hidden bg-[#F5F7F2] transition-colors dark:bg-[#07150D]">
@@ -368,9 +262,8 @@ export default function SettingsPage() {
         {/* HEADER */}
         <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl transition-colors dark:border-slate-800 dark:bg-[#0B1F14]/90">
           <div className="flex flex-col gap-6 px-8 py-6 xl:flex-row xl:items-center xl:justify-between">
-
             <div className="flex justify-end lg:hidden">
-                  <MobileSidebar />
+              <MobileSidebar />
             </div>
 
             <div className="flex items-center gap-5">
@@ -388,8 +281,8 @@ export default function SettingsPage() {
                 </h1>
 
                 <p className="mt-2 text-slate-600 dark:text-slate-400">
-                  Manage system preferences, security, notifications,
-                  and user configurations.
+                  Manage system preferences, security, notifications, and user
+                  configurations.
                 </p>
               </div>
             </div>
@@ -403,32 +296,26 @@ export default function SettingsPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-3 text-2xl font-black text-[#102418] dark:text-[#F3F8F3]">
                 <User className="h-6 w-6 text-green-600" />
-
                 Profile Settings
               </CardTitle>
             </CardHeader>
 
             <CardContent className="space-y-6">
               <div className="flex rounded-2xl border border-slate-100 bg-slate-50 p-5 transition-colors dark:border-[#214234] dark:bg-[#173227]">
-                 <div className="relative">
-                    <Avatar className="h-32 w-32 border-4 border-green-100 dark:border-green-900/40">
-                      <AvatarImage
-                        src={
-                          previewImage ||
-                          user?.profileImageUrl
-                        }
-                      />
+                <div className="relative">
+                  <Avatar className="h-32 w-32 border-4 border-green-100 dark:border-green-900/40">
+                    <AvatarImage src={previewImage || user?.profileImageUrl} />
 
-                      <AvatarFallback className="bg-green-600 text-3xl text-white">
-                        {user?.firstName?.[0]}
-                        {user?.lastName?.[0]}
-                      </AvatarFallback>
-                    </Avatar>
+                    <AvatarFallback className="bg-green-600 text-3xl text-white">
+                      {user?.firstName?.[0]}
+                      {user?.lastName?.[0]}
+                    </AvatarFallback>
+                  </Avatar>
 
-                    <Button
-                      size="icon"
-                      disabled={uploadingPhoto}
-                      className="
+                  <Button
+                    size="icon"
+                    disabled={uploadingPhoto}
+                    className="
                         absolute
                         bottom-5
                         right-1
@@ -436,27 +323,23 @@ export default function SettingsPage() {
                         bg-green-600
                         hover:bg-green-700
                       "
-                      onClick={() =>
-                        fileInputRef.current?.click()
-                      }
-                    >
-                      {uploadingPhoto ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Camera className="h-4 w-4" />
-                      )}
-                    </Button>
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {uploadingPhoto ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Camera className="h-4 w-4" />
+                    )}
+                  </Button>
 
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      hidden
-                      accept="image/*"
-                      onChange={
-                        handlePhotoUpload
-                      }
-                    />
-                  </div>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    hidden
+                    accept="image/*"
+                    onChange={handlePhotoUpload}
+                  />
+                </div>
 
                 <div className="p-5">
                   <p className="font-semibold text-slate-900 dark:text-[#F3F8F3]">
@@ -467,7 +350,10 @@ export default function SettingsPage() {
                     Update your account information and office details.
                   </p>
 
-                  <Button onClick={() => setProfileOpen(true)} className="mt-5 rounded-2xl bg-gradient-to-r cursor-pointer from-green-600 to-emerald-600">
+                  <Button
+                    onClick={() => setProfileOpen(true)}
+                    className="mt-5 rounded-2xl bg-gradient-to-r cursor-pointer from-green-600 to-emerald-600"
+                  >
                     Update Profile
                   </Button>
                 </div>
@@ -485,9 +371,7 @@ export default function SettingsPage() {
                 <Button
                   variant="outline"
                   className="mt-5 rounded-2xl cursor-pointer dark:border-[#214234] dark:bg-[#173227] dark:text-[#F3F8F3] dark:hover:bg-[#214234]"
-                  onClick={() =>
-                    setPasswordOpen(true)
-                  }
+                  onClick={() => setPasswordOpen(true)}
                 >
                   Change Password
                 </Button>
@@ -500,7 +384,6 @@ export default function SettingsPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-3 text-2xl font-black text-[#102418] dark:text-[#F3F8F3]">
                 <Shield className="h-6 w-6 text-blue-600" />
-
                 System Preferences
               </CardTitle>
             </CardHeader>
@@ -521,10 +404,7 @@ export default function SettingsPage() {
                   defaultChecked
                   checked={settings.emailNotifications}
                   onCheckedChange={(checked) =>
-                      updateSetting(
-                          'emailNotifications',
-                          checked,
-                      )
+                    updateSetting("emailNotifications", checked)
                   }
                   className="cursor-pointer"
                 />
@@ -541,13 +421,10 @@ export default function SettingsPage() {
                   </p>
                 </div>
 
-                <Switch 
+                <Switch
                   checked={settings.smsNotifications}
                   onCheckedChange={(checked) =>
-                      updateSetting(
-                          'smsNotifications',
-                          checked,
-                      )
+                    updateSetting("smsNotifications", checked)
                   }
                   className="cursor-pointer"
                 />
@@ -564,13 +441,10 @@ export default function SettingsPage() {
                   </p>
                 </div>
 
-                <Switch 
+                <Switch
                   checked={settings.darkMode}
                   onCheckedChange={(checked) =>
-                      updateSetting(
-                          'darkMode',
-                          checked,
-                      )
+                    updateSetting("darkMode", checked)
                   }
                   className="cursor-pointer"
                 />
@@ -583,7 +457,6 @@ export default function SettingsPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-3 text-2xl font-black text-[#102418] dark:text-[#F3F8F3]">
                 <Lock className="h-6 w-6 text-red-500" />
-
                 Security & Compliance
               </CardTitle>
             </CardHeader>
@@ -595,8 +468,8 @@ export default function SettingsPage() {
                 </p>
 
                 <p className="mt-2 text-sm text-red-600 dark:text-red-200">
-                  All system activities are securely logged for
-                  compliance monitoring.
+                  All system activities are securely logged for compliance
+                  monitoring.
                 </p>
               </div>
 
@@ -606,7 +479,8 @@ export default function SettingsPage() {
                 </p>
 
                 <p className="mt-2 text-sm text-emerald-600 dark:text-green-200">
-                  Database backups are available and can be performed manually by authorized administrators.
+                  Database backups are available and can be performed manually
+                  by authorized administrators.
                 </p>
               </div>
             </CardContent>
@@ -617,7 +491,6 @@ export default function SettingsPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-3 text-2xl font-black text-[#102418] dark:text-[#F3F8F3]">
                 <Palette className="h-6 w-6 text-purple-600" />
-
                 Appearance & Interface
               </CardTitle>
             </CardHeader>
@@ -641,10 +514,7 @@ export default function SettingsPage() {
                 <Switch
                   checked={settings.notificationSounds}
                   onCheckedChange={(checked) =>
-                    updateSetting(
-                      'notificationSounds',
-                      checked,
-                    )
+                    updateSetting("notificationSounds", checked)
                   }
                   className="cursor-pointer"
                 />
@@ -672,15 +542,10 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      <Dialog
-        open={profileOpen}
-        onOpenChange={setProfileOpen}
-      >
+      <Dialog open={profileOpen} onOpenChange={setProfileOpen}>
         <DialogContent className="sm:max-w-lg dark:border-[#214234] dark:bg-[#102418]">
           <DialogHeader>
-            <DialogTitle>
-              Update Profile
-            </DialogTitle>
+            <DialogTitle>Update Profile</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4">
@@ -688,147 +553,88 @@ export default function SettingsPage() {
               <Input
                 placeholder="First Name"
                 value={firstName}
-                onChange={(e) =>
-                  setFirstName(
-                    e.target.value,
-                  )
-                }
+                onChange={(e) => setFirstName(e.target.value)}
               />
 
               <Input
                 placeholder="Last Name"
                 value={lastName}
-                onChange={(e) =>
-                  setLastName(
-                    e.target.value,
-                  )
-                }
+                onChange={(e) => setLastName(e.target.value)}
               />
             </div>
 
             <Input
               placeholder="Email"
               value={email}
-              onChange={(e) =>
-                setEmail(
-                  e.target.value,
-                )
-              }
+              onChange={(e) => setEmail(e.target.value)}
             />
 
             <Input
               placeholder="Username"
               value={username}
-              onChange={(e) =>
-                setUsername(
-                  e.target.value,
-                )
-              }
+              onChange={(e) => setUsername(e.target.value)}
             />
 
             <Input
               placeholder="Mobile Number"
               value={mobileNumber}
-              onChange={(e) =>
-                setMobileNumber(
-                  e.target.value,
-                )
-              }
+              onChange={(e) => setMobileNumber(e.target.value)}
             />
 
             <Button
               disabled={loading}
-              onClick={
-                handleUpdateProfile
-              }
+              onClick={handleUpdateProfile}
               className="w-full bg-gradient-to-r from-green-600 to-emerald-600"
             >
-              {loading
-                ? 'Saving...'
-                : 'Save Changes'}
+              {loading ? "Saving..." : "Save Changes"}
             </Button>
           </div>
         </DialogContent>
       </Dialog>
 
-      <Dialog
-        open={passwordOpen}
-        onOpenChange={
-          setPasswordOpen
-        }
-      >
+      <Dialog open={passwordOpen} onOpenChange={setPasswordOpen}>
         <DialogContent className="sm:max-w-md dark:border-[#214234] dark:bg-[#102418]">
           <DialogHeader>
-            <DialogTitle>
-              Change Password
-            </DialogTitle>
+            <DialogTitle>Change Password</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4">
             <Input
               type="password"
               placeholder="Current Password"
-              value={
-                currentPassword
-              }
-              onChange={(e) =>
-                setCurrentPassword(
-                  e.target.value,
-                )
-              }
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
             />
 
             <Input
               type="password"
               placeholder="New Password"
-              value={
-                newPassword
-              }
-              onChange={(e) =>
-                setNewPassword(
-                  e.target.value,
-                )
-              }
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
             />
 
             <Input
               type="password"
               placeholder="Confirm Password"
-              value={
-                confirmPassword
-              }
-              onChange={(e) =>
-                setConfirmPassword(
-                  e.target.value,
-                )
-              }
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
             />
 
             <p className="text-sm text-slate-500">
               Password Strength:
-              <span className="font-medium">
-                {' '}
-                {passwordStrength}
-              </span>
+              <span className="font-medium"> {passwordStrength}</span>
             </p>
 
             <Button
-              disabled={
-                changingPassword
-              }
-              onClick={
-                handleChangePassword
-              }
+              disabled={changingPassword}
+              onClick={handleChangePassword}
               className="w-full bg-gradient-to-r from-green-600 to-emerald-600 cursor-pointer"
             >
-              {changingPassword
-                ? 'Updating...'
-                : 'Update Password'}
+              {changingPassword ? "Updating..." : "Update Password"}
             </Button>
           </div>
         </DialogContent>
       </Dialog>
-
     </main>
   );
 }

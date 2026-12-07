@@ -615,9 +615,9 @@ export function DocumentDetailsDrawer({
     }
   };
 
-  const isOrdUser = user?.offices?.some(
+  /* const isOrdUser = user?.offices?.some(
     (item) => item.office?.officeCode === "ORD" || item.officeCode === "ORD",
-  );
+  ); */
 
   const canAddAction = user?.offices?.some(
     (item) =>
@@ -630,9 +630,21 @@ export function DocumentDetailsDrawer({
   const API_URL2 = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
   const officeCode = user?.offices?.[0]?.officeCode ?? "";
 
-  const documentIsInOrd = documentData?.currentOffice?.officeCode === "ORD";
+  //const documentIsInOrd = documentData?.currentOffice?.officeCode === "ORD";
 
-  const canEdit = Boolean(isOrdUser && documentIsInOrd);
+  //const canEdit = Boolean(isOrdUser && documentIsInOrd);
+  const currentOfficeId = documentData?.currentOffice?.id;
+
+  const canEdit = Boolean(
+    currentOfficeId &&
+    user?.offices?.some(
+      (item) => item.isOfficeHead === true && item.officeId === currentOfficeId,
+    ),
+  );
+
+  console.log("isEditingDocument:", isEditingDocument);
+  console.log("canEdit:", canEdit);
+  console.log("canEdituser:", user);
 
   const canRouteDocument = Boolean(
     listType !== "outgoing" &&
