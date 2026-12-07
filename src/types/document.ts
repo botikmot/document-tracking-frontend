@@ -1,16 +1,11 @@
-export type DocumentSourceClass =
-  | 'INTERNAL'
-  | 'EXTERNAL';
+export type DocumentSourceClass = "INTERNAL" | "EXTERNAL";
 
 export type InternalSourceScope =
-  | 'LOCAL_CARAGA'
-  | 'OTHER_REGION'
-  | 'CENTRAL_OFFICE';
+  | "LOCAL_CARAGA"
+  | "OTHER_REGION"
+  | "CENTRAL_OFFICE";
 
-export type DocumentMonitoringCategory =
-  | 'GENERAL'
-  | 'PERMIT'
-  | 'SURVEY_RETURN';
+export type DocumentMonitoringCategory = "GENERAL" | "PERMIT" | "SURVEY_RETURN";
 
 export interface CreateDocumentForm {
   documentTypeId: string;
@@ -27,8 +22,8 @@ export interface CreateDocumentForm {
 
   deadline: string;
 
-  sourceClass: DocumentSourceClass | '';
-  internalSourceScope: InternalSourceScope | '';
+  sourceClass: DocumentSourceClass | "";
+  internalSourceScope: InternalSourceScope | "";
   monitoringCategory: DocumentMonitoringCategory;
 
   senderType: string;
@@ -75,11 +70,21 @@ export type RoutingHistoryItem = {
   actions: RoutingAction[];
 };
 
-
 export type RoutingSlipOffice = {
   id: string;
   officeCode: string;
   officeName: string;
+};
+
+export type RoutingSlipOrganizationType = "REGIONAL" | "PENRO" | "CENRO";
+
+export type RoutingSlipCurrentOffice = RoutingSlipOffice & {
+  organizationUnit?: {
+    id: string;
+    code: string;
+    name: string;
+    type: RoutingSlipOrganizationType;
+  } | null;
 };
 
 export type RoutingSlipUser = {
@@ -135,7 +140,7 @@ export type RoutingSlipDocument = {
   createdAt: string;
 
   currentStatus: RoutingSlipStatus;
-  currentOffice: RoutingSlipOffice;
+  currentOffice: RoutingSlipCurrentOffice; //currentOffice: RoutingSlipOffice;
 
   responsibleOffice: RoutingSlipOffice | null;
   responsiblePerson: string | null;
@@ -207,7 +212,7 @@ export type RoutingSlipPdfV2Data = {
   createdAt: string;
 
   currentStatus?: RoutingSlipStatus | null;
-  currentOffice?: RoutingSlipOffice | null;
+  currentOffice?: RoutingSlipCurrentOffice | null; //currentOffice?: RoutingSlipOffice | null;
   responsibleOffice?: RoutingSlipOffice | null;
   responsiblePerson?: string | null;
 

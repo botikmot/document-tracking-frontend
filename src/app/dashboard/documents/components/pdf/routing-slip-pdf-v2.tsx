@@ -5,13 +5,14 @@ import {
   View,
   Image,
   StyleSheet,
-} from '@react-pdf/renderer';
+} from "@react-pdf/renderer";
 
 import type {
   RoutingSlipAction,
   RoutingSlipPdfV2Data,
   RoutingSlipRoute,
-} from '@/types/document';
+  RoutingSlipOrganizationType,
+} from "@/types/document";
 
 /**
  * Responsibility assignments are intentionally modelled separately from
@@ -31,10 +32,9 @@ export type RoutingSlipResponsibilityAssignment = {
   responsiblePerson?: string | null;
 };
 
-export type RoutingSlipPdfV2DataWithResponsibilities =
-  RoutingSlipPdfV2Data & {
-    responsibilities?: RoutingSlipResponsibilityAssignment[];
-  };
+export type RoutingSlipPdfV2DataWithResponsibilities = RoutingSlipPdfV2Data & {
+  responsibilities?: RoutingSlipResponsibilityAssignment[];
+};
 
 type Props = {
   data: RoutingSlipPdfV2DataWithResponsibilities;
@@ -42,14 +42,14 @@ type Props = {
 
 const styles = StyleSheet.create({
   page: {
-    width: '100%',
+    width: "100%",
     paddingTop: 22,
     paddingBottom: 24,
     paddingHorizontal: 28,
-    fontFamily: 'Helvetica',
+    fontFamily: "Helvetica",
     fontSize: 7.2,
-    color: '#18352A',
-    backgroundColor: '#FFFFFF',
+    color: "#18352A",
+    backgroundColor: "#FFFFFF",
   },
 
   /*
@@ -60,59 +60,59 @@ const styles = StyleSheet.create({
 
   header: {
     borderBottomWidth: 1.5,
-    borderBottomColor: '#126B50',
+    borderBottomColor: "#126B50",
     paddingBottom: 8,
     marginBottom: 8,
   },
 
   headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
   },
 
   headerLeft: {
-    width: '63%',
+    width: "63%",
   },
 
   headerRight: {
-    width: '34%',
-    alignItems: 'flex-end',
+    width: "34%",
+    alignItems: "flex-end",
   },
 
   agencyName: {
     fontSize: 15,
-    fontFamily: 'Helvetica-Bold',
-    color: '#075B45',
+    fontFamily: "Helvetica-Bold",
+    color: "#075B45",
     letterSpacing: 0.3,
     marginBottom: 2,
   },
 
   agencySubtitle: {
     fontSize: 7,
-    color: '#3C6253',
+    color: "#3C6253",
     marginBottom: 2,
   },
 
   systemName: {
     fontSize: 7.5,
-    fontFamily: 'Helvetica-Bold',
-    color: '#075B45',
+    fontFamily: "Helvetica-Bold",
+    color: "#075B45",
     marginTop: 3,
   },
 
   routingTitle: {
     fontSize: 15,
-    fontFamily: 'Helvetica-Bold',
-    color: '#075B45',
-    textAlign: 'right',
+    fontFamily: "Helvetica-Bold",
+    color: "#075B45",
+    textAlign: "right",
     marginBottom: 2,
   },
 
   routingSubtitle: {
     fontSize: 6.5,
-    color: '#60776B',
-    textAlign: 'right',
+    color: "#60776B",
+    textAlign: "right",
     marginBottom: 5,
   },
 
@@ -124,24 +124,24 @@ const styles = StyleSheet.create({
   trackingBox: {
     marginTop: 7,
     borderWidth: 1,
-    borderColor: '#A9D0C1',
+    borderColor: "#A9D0C1",
     borderRadius: 3,
-    backgroundColor: '#EFF8F3',
+    backgroundColor: "#EFF8F3",
     paddingVertical: 5,
     paddingHorizontal: 7,
   },
 
   trackingLabel: {
     fontSize: 6,
-    color: '#5D786B',
-    textTransform: 'uppercase',
+    color: "#5D786B",
+    textTransform: "uppercase",
     marginBottom: 2,
   },
 
   trackingNumber: {
     fontSize: 9.5,
-    fontFamily: 'Helvetica-Bold',
-    color: '#075B45',
+    fontFamily: "Helvetica-Bold",
+    color: "#075B45",
   },
 
   /*
@@ -155,9 +155,9 @@ const styles = StyleSheet.create({
   },
 
   sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#075B45',
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#075B45",
     paddingVertical: 5,
     paddingHorizontal: 7,
     borderTopLeftRadius: 3,
@@ -166,16 +166,16 @@ const styles = StyleSheet.create({
 
   sectionHeaderText: {
     fontSize: 7.8,
-    fontFamily: 'Helvetica-Bold',
-    color: '#FFFFFF',
-    textTransform: 'uppercase',
+    fontFamily: "Helvetica-Bold",
+    color: "#FFFFFF",
+    textTransform: "uppercase",
     letterSpacing: 0.2,
   },
 
   sectionBody: {
     borderWidth: 1,
     borderTopWidth: 0,
-    borderColor: '#A9CDBE',
+    borderColor: "#A9CDBE",
     borderBottomLeftRadius: 3,
     borderBottomRightRadius: 3,
     padding: 7,
@@ -188,44 +188,44 @@ const styles = StyleSheet.create({
   */
 
   documentColumns: {
-    flexDirection: 'row',
+    flexDirection: "row",
   },
 
   documentColumnLeft: {
-    width: '50%',
+    width: "50%",
     paddingRight: 8,
     borderRightWidth: 1,
-    borderRightColor: '#D5E5DD',
+    borderRightColor: "#D5E5DD",
   },
 
   documentColumnRight: {
-    width: '50%',
+    width: "50%",
     paddingLeft: 8,
   },
 
   infoRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginBottom: 4,
     minHeight: 9,
   },
 
   infoLabel: {
-    width: '36%',
+    width: "36%",
     fontSize: 6.5,
-    color: '#527063',
+    color: "#527063",
   },
 
   infoValue: {
-    width: '64%',
+    width: "64%",
     fontSize: 7.2,
-    color: '#18352A',
+    color: "#18352A",
   },
 
   infoValueBold: {
-    width: '64%',
+    width: "64%",
     fontSize: 7.2,
-    fontFamily: 'Helvetica-Bold',
-    color: '#18352A',
+    fontFamily: "Helvetica-Bold",
+    color: "#18352A",
   },
 
   infoRowFull: {
@@ -235,21 +235,21 @@ const styles = StyleSheet.create({
   descriptionText: {
     fontSize: 7,
     lineHeight: 1.25,
-    color: '#304B3D',
+    color: "#304B3D",
   },
 
   badge: {
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     borderRadius: 8,
     paddingVertical: 2,
     paddingHorizontal: 6,
-    backgroundColor: '#E5F2EC',
+    backgroundColor: "#E5F2EC",
   },
 
   badgeText: {
     fontSize: 6.5,
-    fontFamily: 'Helvetica-Bold',
-    color: '#075B45',
+    fontFamily: "Helvetica-Bold",
+    color: "#075B45",
   },
 
   /*
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   */
 
   statusGrid: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginHorizontal: -3,
   },
 
@@ -269,22 +269,22 @@ const styles = StyleSheet.create({
     marginHorizontal: 3,
     padding: 6,
     borderWidth: 1,
-    borderColor: '#B8D9CA',
+    borderColor: "#B8D9CA",
     borderRadius: 4,
-    backgroundColor: '#F5FBF7',
+    backgroundColor: "#F5FBF7",
   },
 
   statusCardLabel: {
     fontSize: 6,
-    color: '#5B7668',
-    textTransform: 'uppercase',
+    color: "#5B7668",
+    textTransform: "uppercase",
     marginBottom: 4,
   },
 
   statusCardValue: {
     fontSize: 8,
-    fontFamily: 'Helvetica-Bold',
-    color: '#075B45',
+    fontFamily: "Helvetica-Bold",
+    color: "#075B45",
   },
 
   responsibilityCard: {
@@ -293,9 +293,9 @@ const styles = StyleSheet.create({
     marginHorizontal: 3,
     padding: 6,
     borderWidth: 1,
-    borderColor: '#B8D9CA',
+    borderColor: "#B8D9CA",
     borderRadius: 4,
-    backgroundColor: '#F5FBF7',
+    backgroundColor: "#F5FBF7",
   },
 
   responsibilityItem: {
@@ -304,47 +304,47 @@ const styles = StyleSheet.create({
 
   responsibilityOffice: {
     fontSize: 7.4,
-    fontFamily: 'Helvetica-Bold',
-    color: '#075B45',
+    fontFamily: "Helvetica-Bold",
+    color: "#075B45",
     lineHeight: 1.2,
   },
 
   responsibilityPerson: {
     fontSize: 6.6,
-    color: '#526E60',
+    color: "#526E60",
     lineHeight: 1.2,
     marginTop: 1,
   },
 
   responsibilityEmpty: {
     fontSize: 7,
-    color: '#60776B',
+    color: "#60776B",
   },
 
   statusDetails: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginTop: 6,
     paddingTop: 6,
     borderTopWidth: 1,
-    borderTopColor: '#D9E9E0',
+    borderTopColor: "#D9E9E0",
   },
 
   statusDetailItem: {
-    width: '50%',
-    flexDirection: 'row',
+    width: "50%",
+    flexDirection: "row",
   },
 
   statusDetailLabel: {
     fontSize: 6.5,
-    fontFamily: 'Helvetica-Bold',
-    color: '#315B49',
+    fontFamily: "Helvetica-Bold",
+    color: "#315B49",
     marginRight: 4,
   },
 
   statusDetailValue: {
     flex: 1,
     fontSize: 6.8,
-    color: '#304B3D',
+    color: "#304B3D",
   },
 
   /*
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
   */
 
   instructionGrid: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginHorizontal: -3,
   },
 
@@ -363,78 +363,78 @@ const styles = StyleSheet.create({
     marginHorizontal: 3,
     minHeight: 84,
     borderWidth: 1,
-    borderColor: '#C9DDD2',
+    borderColor: "#C9DDD2",
     borderRadius: 4,
     padding: 6,
   },
 
   redCard: {
-    backgroundColor: '#FFF4F3',
-    borderColor: '#E9C9C7',
+    backgroundColor: "#FFF4F3",
+    borderColor: "#E9C9C7",
   },
 
   ardCard: {
-    backgroundColor: '#F1F7FF',
-    borderColor: '#C8DDF2',
+    backgroundColor: "#F1F7FF",
+    borderColor: "#C8DDF2",
   },
 
   divisionCard: {
-    backgroundColor: '#F0FAF3',
-    borderColor: '#C7E2D0',
+    backgroundColor: "#F0FAF3",
+    borderColor: "#C7E2D0",
   },
 
   instructionTitle: {
     fontSize: 7,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: "Helvetica-Bold",
     marginBottom: 5,
   },
 
   redTitle: {
-    color: '#A52D35',
+    color: "#A52D35",
   },
 
   ardTitle: {
-    color: '#1E5C9A',
+    color: "#1E5C9A",
   },
 
   divisionTitle: {
-    color: '#167044',
+    color: "#167044",
   },
 
   actionItem: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginBottom: 3,
   },
 
   actionBullet: {
     width: 9,
     fontSize: 7,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: "Helvetica-Bold",
   },
 
   actionText: {
     flex: 1,
     fontSize: 6.8,
     lineHeight: 1.2,
-    color: '#304B3D',
+    color: "#304B3D",
   },
 
   instructionDivider: {
     borderTopWidth: 1,
-    borderTopColor: '#D5E5DD',
+    borderTopColor: "#D5E5DD",
     marginTop: 5,
     paddingTop: 5,
   },
 
   lastActionLabel: {
     fontSize: 6.2,
-    color: '#60776B',
+    color: "#60776B",
     marginBottom: 2,
   },
 
   lastActionText: {
     fontSize: 6.5,
-    color: '#304B3D',
+    color: "#304B3D",
     lineHeight: 1.2,
   },
 
@@ -446,95 +446,95 @@ const styles = StyleSheet.create({
 
   table: {
     borderWidth: 1,
-    borderColor: '#A9CDBE',
+    borderColor: "#A9CDBE",
     borderRadius: 3,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
 
   tableHeader: {
-    flexDirection: 'row',
-    backgroundColor: '#E6F2EB',
+    flexDirection: "row",
+    backgroundColor: "#E6F2EB",
     borderBottomWidth: 1,
-    borderBottomColor: '#A9CDBE',
+    borderBottomColor: "#A9CDBE",
     paddingVertical: 4,
     paddingHorizontal: 4,
   },
 
   tableRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     borderBottomWidth: 1,
-    borderBottomColor: '#E0ECE5',
+    borderBottomColor: "#E0ECE5",
     paddingVertical: 4,
     paddingHorizontal: 4,
   },
 
   tableRowLast: {
-    flexDirection: 'row',
+    flexDirection: "row",
     paddingVertical: 4,
     paddingHorizontal: 4,
   },
 
   tableHeaderText: {
     fontSize: 6.2,
-    fontFamily: 'Helvetica-Bold',
-    color: '#075B45',
-    textTransform: 'uppercase',
+    fontFamily: "Helvetica-Bold",
+    color: "#075B45",
+    textTransform: "uppercase",
   },
 
   tableText: {
     fontSize: 6.5,
-    color: '#304B3D',
+    color: "#304B3D",
     lineHeight: 1.15,
   },
 
   tableColNumber: {
-    width: '5%',
+    width: "5%",
   },
 
   tableColReceived: {
-    width: '15%',
+    width: "15%",
   },
 
   tableColFrom: {
-    width: '14%',
+    width: "14%",
   },
 
   tableColTo: {
-    width: '14%',
+    width: "14%",
   },
 
   tableColReleased: {
-    width: '15%',
+    width: "15%",
   },
 
   tableColStatus: {
-    width: '13%',
+    width: "13%",
   },
 
   tableColRemarks: {
-    width: '24%',
+    width: "24%",
   },
 
   statusPill: {
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     borderRadius: 7,
     paddingVertical: 2,
     paddingHorizontal: 4,
-    backgroundColor: '#DDF3E5',
+    backgroundColor: "#DDF3E5",
   },
 
   statusPillProgress: {
-    backgroundColor: '#FFF0C2',
+    backgroundColor: "#FFF0C2",
   },
 
   statusPillText: {
     fontSize: 5.8,
-    fontFamily: 'Helvetica-Bold',
-    color: '#167044',
+    fontFamily: "Helvetica-Bold",
+    color: "#167044",
   },
 
   statusPillProgressText: {
-    color: '#946200',
+    color: "#946200",
   },
 
   /*
@@ -547,22 +547,22 @@ const styles = StyleSheet.create({
     marginTop: 7,
     paddingTop: 6,
     borderTopWidth: 1,
-    borderTopColor: '#B8D9CA',
+    borderTopColor: "#B8D9CA",
   },
 
   footerTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     marginBottom: 10,
   },
 
   footerMeta: {
     fontSize: 6.5,
-    color: '#526E60',
+    color: "#526E60",
   },
 
   signatureGrid: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginHorizontal: -5,
   },
 
@@ -573,28 +573,28 @@ const styles = StyleSheet.create({
 
   signatureLabel: {
     fontSize: 6.5,
-    fontFamily: 'Helvetica-Bold',
-    color: '#315B49',
+    fontFamily: "Helvetica-Bold",
+    color: "#315B49",
     marginBottom: 12,
   },
 
   signatureLine: {
     borderBottomWidth: 1,
-    borderBottomColor: '#688577',
+    borderBottomColor: "#688577",
     marginBottom: 3,
   },
 
   signatureValue: {
     fontSize: 6.2,
-    color: '#526E60',
+    color: "#526E60",
   },
 
   pageNumber: {
-    position: 'absolute',
+    position: "absolute",
     right: 28,
     bottom: 10,
     fontSize: 6.5,
-    color: '#60776B',
+    color: "#60776B",
   },
 });
 
@@ -604,26 +604,17 @@ const styles = StyleSheet.create({
 |--------------------------------------------------------------------------
 */
 
-function displayValue(
-  value: unknown,
-  fallback = '—',
-) {
-  if (
-    value === null ||
-    value === undefined ||
-    value === ''
-  ) {
+function displayValue(value: unknown, fallback = "—") {
+  if (value === null || value === undefined || value === "") {
     return fallback;
   }
 
   return String(value);
 }
 
-function formatDate(
-  value?: string | null,
-) {
+function formatDate(value?: string | null) {
   if (!value) {
-    return '—';
+    return "—";
   }
 
   const date = new Date(value);
@@ -632,21 +623,16 @@ function formatDate(
     return value;
   }
 
-  return date.toLocaleDateString(
-    'en-PH',
-    {
-      year: 'numeric',
-      month: 'short',
-      day: '2-digit',
-    },
-  );
+  return date.toLocaleDateString("en-PH", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+  });
 }
 
-function formatDateTime(
-  value?: string | null,
-) {
+function formatDateTime(value?: string | null) {
   if (!value) {
-    return '—';
+    return "—";
   }
 
   const date = new Date(value);
@@ -655,60 +641,41 @@ function formatDateTime(
     return value;
   }
 
-  return date.toLocaleString(
-    'en-PH',
-    {
-      year: 'numeric',
-      month: 'short',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    },
-  );
+  return date.toLocaleString("en-PH", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
-function formatActionType(
-  actionType?: string | null,
-) {
+function formatActionType(actionType?: string | null) {
   if (!actionType) {
-    return 'Action';
+    return "Action";
   }
 
   return actionType
-    .replace(/_/g, ' ')
+    .replace(/_/g, " ")
     .toLowerCase()
-    .replace(/\b\w/g, (letter) =>
-      letter.toUpperCase(),
-    );
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-function getActionUser(
-  action: RoutingSlipAction,
-) {
-  return (
-    action.user?.name ||
-    action.office?.officeName ||
-    'Unknown personnel'
-  );
+function getActionUser(action: RoutingSlipAction) {
+  return action.user?.name || action.office?.officeName || "Unknown personnel";
 }
 
-function getLatestAction(
-  actions: RoutingSlipAction[],
-) {
+function getLatestAction(actions: RoutingSlipAction[]) {
   if (!actions.length) {
     return null;
   }
 
   return [...actions].sort(
-    (a, b) =>
-      new Date(b.createdAt).getTime() -
-      new Date(a.createdAt).getTime(),
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
   )[0];
 }
 
-function getActionSummary(
-  action: RoutingSlipAction,
-) {
+function getActionSummary(action: RoutingSlipAction) {
   if (action.comment) {
     return action.comment;
   }
@@ -732,21 +699,8 @@ function InstructionCard({
   const latestAction = getLatestAction(actions);
 
   return (
-    <View
-      style={[
-        styles.instructionCard,
-        cardStyle,
-      ]}
-      wrap={false}
-    >
-      <Text
-        style={[
-          styles.instructionTitle,
-          titleStyle,
-        ]}
-      >
-        {title}
-      </Text>
+    <View style={[styles.instructionCard, cardStyle]} wrap={false}>
+      <Text style={[styles.instructionTitle, titleStyle]}>{title}</Text>
 
       {actions.length === 0 ? (
         <Text style={styles.lastActionText}>
@@ -755,31 +709,22 @@ function InstructionCard({
       ) : (
         <>
           {actions.slice(-3).map((action) => (
-            <View
-              key={action.id}
-              style={styles.actionItem}
-            >
-              <Text style={styles.actionBullet}>
-                •
-              </Text>
+            <View key={action.id} style={styles.actionItem}>
+              <Text style={styles.actionBullet}>•</Text>
 
-              <Text style={styles.actionText}>
-                {getActionSummary(action)}
-              </Text>
+              <Text style={styles.actionText}>{getActionSummary(action)}</Text>
             </View>
           ))}
 
           <View style={styles.instructionDivider}>
-            <Text style={styles.lastActionLabel}>
-              LAST ACTION
-            </Text>
+            <Text style={styles.lastActionLabel}>LAST ACTION</Text>
 
             <Text style={styles.lastActionText}>
               {formatDateTime(latestAction?.createdAt)}
             </Text>
 
             <Text style={styles.lastActionText}>
-              By: {latestAction ? getActionUser(latestAction) : '—'}
+              By: {latestAction ? getActionUser(latestAction) : "—"}
             </Text>
           </View>
         </>
@@ -788,87 +733,57 @@ function InstructionCard({
   );
 }
 
-function RoutingHistoryTable({
-  routes,
-}: {
-  routes: RoutingSlipRoute[];
-}) {
+function RoutingHistoryTable({ routes }: { routes: RoutingSlipRoute[] }) {
   return (
     <View style={styles.table}>
       <View style={styles.tableHeader}>
         <View style={styles.tableColNumber}>
-          <Text style={styles.tableHeaderText}>
-            #
-          </Text>
+          <Text style={styles.tableHeaderText}>#</Text>
         </View>
 
         <View style={styles.tableColReceived}>
-          <Text style={styles.tableHeaderText}>
-            Received
-          </Text>
+          <Text style={styles.tableHeaderText}>Received</Text>
         </View>
 
         <View style={styles.tableColFrom}>
-          <Text style={styles.tableHeaderText}>
-            From
-          </Text>
+          <Text style={styles.tableHeaderText}>From</Text>
         </View>
 
         <View style={styles.tableColTo}>
-          <Text style={styles.tableHeaderText}>
-            To
-          </Text>
+          <Text style={styles.tableHeaderText}>To</Text>
         </View>
 
         <View style={styles.tableColReleased}>
-          <Text style={styles.tableHeaderText}>
-            Released
-          </Text>
+          <Text style={styles.tableHeaderText}>Released</Text>
         </View>
 
         <View style={styles.tableColStatus}>
-          <Text style={styles.tableHeaderText}>
-            Status
-          </Text>
+          <Text style={styles.tableHeaderText}>Status</Text>
         </View>
 
         <View style={styles.tableColRemarks}>
-          <Text style={styles.tableHeaderText}>
-            Remarks / Actions
-          </Text>
+          <Text style={styles.tableHeaderText}>Remarks / Actions</Text>
         </View>
       </View>
 
       {routes.length === 0 ? (
         <View style={styles.tableRowLast}>
-          <Text style={styles.tableText}>
-            No routing history available.
-          </Text>
+          <Text style={styles.tableText}>No routing history available.</Text>
         </View>
       ) : (
         routes.map((route, index) => {
-          const isLast =
-            index === routes.length - 1;
+          const isLast = index === routes.length - 1;
 
-          const isInProgress =
-            route.status
-              ?.toLowerCase()
-              .includes('progress');
+          const isInProgress = route.status?.toLowerCase().includes("progress");
 
           return (
             <View
               key={route.id}
-              style={
-                isLast
-                  ? styles.tableRowLast
-                  : styles.tableRow
-              }
+              style={isLast ? styles.tableRowLast : styles.tableRow}
               wrap={false}
             >
               <View style={styles.tableColNumber}>
-                <Text style={styles.tableText}>
-                  {index + 1}
-                </Text>
+                <Text style={styles.tableText}>{index + 1}</Text>
               </View>
 
               <View style={styles.tableColReceived}>
@@ -899,17 +814,13 @@ function RoutingHistoryTable({
                 <View
                   style={[
                     styles.statusPill,
-                    isInProgress
-                      ? styles.statusPillProgress
-                      : {},
+                    isInProgress ? styles.statusPillProgress : {},
                   ]}
                 >
                   <Text
                     style={[
                       styles.statusPillText,
-                      isInProgress
-                        ? styles.statusPillProgressText
-                        : {},
+                      isInProgress ? styles.statusPillProgressText : {},
                     ]}
                   >
                     {displayValue(route.status)}
@@ -925,7 +836,7 @@ function RoutingHistoryTable({
                 {route.actions.length > 0 ? (
                   <Text style={styles.tableText}>
                     {route.actions.length} action
-                    {route.actions.length > 1 ? 's' : ''}
+                    {route.actions.length > 1 ? "s" : ""}
                   </Text>
                 ) : null}
               </View>
@@ -943,31 +854,46 @@ function RoutingHistoryTable({
 |--------------------------------------------------------------------------
 */
 
-export default function RoutingSlipPDFV2({
-  data,
-}: Props) {
-  const redActions =
-    data.instructions?.red ?? [];
+export default function RoutingSlipPDFV2({ data }: Props) {
+  const redActions = data.instructions?.red ?? [];
 
-  const ardActions =
-    data.instructions?.ard ?? [];
+  const ardActions = data.instructions?.ard ?? [];
 
-  const divisionActions =
-    data.instructions?.division ?? [];
+  const divisionActions = data.instructions?.division ?? [];
+
+  const organizationType: RoutingSlipOrganizationType =
+    data.currentOffice?.organizationUnit?.type ?? "REGIONAL";
+
+  const instructionTitlesByOrganization: Record<
+    RoutingSlipOrganizationType,
+    readonly [string, string, string]
+  > = {
+    REGIONAL: [
+      "Regional Executive Director",
+      "Assistant Regional Director",
+      "Division / Office",
+    ],
+
+    PENRO: ["PENRO", "MSD / TSD", "Office"],
+
+    CENRO: ["CENRO", "MSD / TSD", "Office"],
+  };
+
+  const [firstInstructionTitle, secondInstructionTitle, thirdInstructionTitle] =
+    instructionTitlesByOrganization[organizationType];
 
   // Prefer the complete assignment list. Fall back to the legacy scalar
   // fields so older documents still produce a useful routing slip.
-  const responsibilityAssignments =
-    data.responsibilities?.length
-      ? data.responsibilities
-      : data.responsibleOffice || data.responsiblePerson
-        ? [
-            {
-              office: data.responsibleOffice,
-              responsiblePerson: data.responsiblePerson,
-            },
-          ]
-        : [];
+  const responsibilityAssignments = data.responsibilities?.length
+    ? data.responsibilities
+    : data.responsibleOffice || data.responsiblePerson
+      ? [
+          {
+            office: data.responsibleOffice,
+            responsiblePerson: data.responsiblePerson,
+          },
+        ]
+      : [];
 
   return (
     <Document
@@ -975,37 +901,26 @@ export default function RoutingSlipPDFV2({
       author="DENR Caraga eDATS+"
       subject="Document Routing Slip"
     >
-      <Page
-        size="A4"
-        orientation="portrait"
-        style={styles.page}
-        wrap
-      >
+      <Page size="A4" orientation="portrait" style={styles.page} wrap>
         {/* HEADER */}
 
         <View style={styles.header}>
           <View style={styles.headerRow}>
             <View style={styles.headerLeft}>
-              <Text style={styles.agencyName}>
-                DENR CARAGA
-              </Text>
+              <Text style={styles.agencyName}>DENR CARAGA</Text>
 
               <Text style={styles.agencySubtitle}>
                 Department of Environment and Natural Resources
               </Text>
 
-              <Text style={styles.agencySubtitle}>
-                Caraga Region
-              </Text>
+              <Text style={styles.agencySubtitle}>Caraga Region</Text>
 
               <Text style={styles.systemName}>
                 Environmental Document Tracking System
               </Text>
 
               <View style={styles.trackingBox}>
-                <Text style={styles.trackingLabel}>
-                  Tracking Number
-                </Text>
+                <Text style={styles.trackingLabel}>Tracking Number</Text>
 
                 <Text style={styles.trackingNumber}>
                   {displayValue(data.trackingNumber)}
@@ -1014,19 +929,14 @@ export default function RoutingSlipPDFV2({
             </View>
 
             <View style={styles.headerRight}>
-              <Text style={styles.routingTitle}>
-                ROUTING SLIP
-              </Text>
+              <Text style={styles.routingTitle}>ROUTING SLIP</Text>
 
               <Text style={styles.routingSubtitle}>
                 Official Document Movement Record
               </Text>
 
               {data.qrCode ? (
-                <Image
-                  src={data.qrCode}
-                  style={styles.qrCode}
-                />
+                <Image src={data.qrCode} style={styles.qrCode} />
               ) : null}
             </View>
           </View>
@@ -1036,9 +946,7 @@ export default function RoutingSlipPDFV2({
 
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionHeaderText}>
-              Document Information
-            </Text>
+            <Text style={styles.sectionHeaderText}>Document Information</Text>
           </View>
 
           <View style={styles.sectionBody}>
@@ -1047,9 +955,7 @@ export default function RoutingSlipPDFV2({
 
               <View style={styles.documentColumnLeft}>
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>
-                    Title
-                  </Text>
+                  <Text style={styles.infoLabel}>Title</Text>
 
                   <Text style={styles.infoValueBold}>
                     {displayValue(data.title)}
@@ -1057,9 +963,7 @@ export default function RoutingSlipPDFV2({
                 </View>
 
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>
-                    Document Type
-                  </Text>
+                  <Text style={styles.infoLabel}>Document Type</Text>
 
                   <Text style={styles.infoValue}>
                     {displayValue(data.documentType)}
@@ -1067,9 +971,7 @@ export default function RoutingSlipPDFV2({
                 </View>
 
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>
-                    Reference No.
-                  </Text>
+                  <Text style={styles.infoLabel}>Reference No.</Text>
 
                   <Text style={styles.infoValue}>
                     {displayValue(data.referenceNumber)}
@@ -1077,9 +979,7 @@ export default function RoutingSlipPDFV2({
                 </View>
 
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>
-                    Date Created
-                  </Text>
+                  <Text style={styles.infoLabel}>Date Created</Text>
 
                   <Text style={styles.infoValue}>
                     {formatDateTime(data.createdAt)}
@@ -1087,9 +987,7 @@ export default function RoutingSlipPDFV2({
                 </View>
 
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>
-                    Deadline
-                  </Text>
+                  <Text style={styles.infoLabel}>Deadline</Text>
 
                   <Text style={styles.infoValue}>
                     {formatDate(data.deadline)}
@@ -1097,9 +995,7 @@ export default function RoutingSlipPDFV2({
                 </View>
 
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>
-                    Sender
-                  </Text>
+                  <Text style={styles.infoLabel}>Sender</Text>
 
                   <Text style={styles.infoValue}>
                     {displayValue(data.sender)}
@@ -1107,9 +1003,7 @@ export default function RoutingSlipPDFV2({
                 </View>
 
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>
-                    Organization
-                  </Text>
+                  <Text style={styles.infoLabel}>Organization</Text>
 
                   <Text style={styles.infoValue}>
                     {displayValue(data.senderOrganization)}
@@ -1117,9 +1011,7 @@ export default function RoutingSlipPDFV2({
                 </View>
 
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>
-                    Contact
-                  </Text>
+                  <Text style={styles.infoLabel}>Contact</Text>
 
                   <Text style={styles.infoValue}>
                     {displayValue(data.senderContact)}
@@ -1131,9 +1023,7 @@ export default function RoutingSlipPDFV2({
 
               <View style={styles.documentColumnRight}>
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>
-                    Addressee
-                  </Text>
+                  <Text style={styles.infoLabel}>Addressee</Text>
 
                   <Text style={styles.infoValueBold}>
                     {displayValue(data.addressee)}
@@ -1141,9 +1031,7 @@ export default function RoutingSlipPDFV2({
                 </View>
 
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>
-                    Sender Office
-                  </Text>
+                  <Text style={styles.infoLabel}>Sender Office</Text>
 
                   <Text style={styles.infoValue}>
                     {displayValue(data.senderOffice?.officeName)}
@@ -1151,9 +1039,7 @@ export default function RoutingSlipPDFV2({
                 </View>
 
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>
-                    Source Class
-                  </Text>
+                  <Text style={styles.infoLabel}>Source Class</Text>
 
                   <Text style={styles.infoValue}>
                     {displayValue(data.sourceClass)}
@@ -1161,9 +1047,7 @@ export default function RoutingSlipPDFV2({
                 </View>
 
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>
-                    Source Scope
-                  </Text>
+                  <Text style={styles.infoLabel}>Source Scope</Text>
 
                   <Text style={styles.infoValue}>
                     {displayValue(data.internalSourceScope)}
@@ -1171,9 +1055,7 @@ export default function RoutingSlipPDFV2({
                 </View>
 
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>
-                    Monitoring
-                  </Text>
+                  <Text style={styles.infoLabel}>Monitoring</Text>
 
                   <Text style={styles.infoValue}>
                     {displayValue(data.monitoringCategory)}
@@ -1181,9 +1063,7 @@ export default function RoutingSlipPDFV2({
                 </View>
 
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>
-                    Routing Profile
-                  </Text>
+                  <Text style={styles.infoLabel}>Routing Profile</Text>
 
                   <Text style={styles.infoValue}>
                     {displayValue(data.routingProfile)}
@@ -1191,9 +1071,7 @@ export default function RoutingSlipPDFV2({
                 </View>
 
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>
-                    Priority
-                  </Text>
+                  <Text style={styles.infoLabel}>Priority</Text>
 
                   <View style={styles.infoValue}>
                     <View style={styles.badge}>
@@ -1205,9 +1083,7 @@ export default function RoutingSlipPDFV2({
                 </View>
 
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>
-                    Classification
-                  </Text>
+                  <Text style={styles.infoLabel}>Classification</Text>
 
                   <View style={styles.infoValue}>
                     <View style={styles.badge}>
@@ -1219,9 +1095,7 @@ export default function RoutingSlipPDFV2({
                 </View>
 
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>
-                    Confidentiality
-                  </Text>
+                  <Text style={styles.infoLabel}>Confidentiality</Text>
 
                   <View style={styles.infoValue}>
                     <View style={styles.badge}>
@@ -1235,9 +1109,7 @@ export default function RoutingSlipPDFV2({
             </View>
 
             <View style={styles.infoRowFull}>
-              <Text style={styles.infoLabel}>
-                Description
-              </Text>
+              <Text style={styles.infoLabel}>Description</Text>
 
               <Text style={styles.descriptionText}>
                 {displayValue(data.description)}
@@ -1250,17 +1122,13 @@ export default function RoutingSlipPDFV2({
 
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionHeaderText}>
-              At a Glance Status
-            </Text>
+            <Text style={styles.sectionHeaderText}>At a Glance Status</Text>
           </View>
 
           <View style={styles.sectionBody}>
             <View style={styles.statusGrid}>
               <View style={styles.statusCard}>
-                <Text style={styles.statusCardLabel}>
-                  Current Office
-                </Text>
+                <Text style={styles.statusCardLabel}>Current Office</Text>
 
                 <Text style={styles.statusCardValue}>
                   {displayValue(data.currentOffice?.officeCode)}
@@ -1279,10 +1147,9 @@ export default function RoutingSlipPDFV2({
                       assignment.officeName ??
                       assignment.office?.officeCode ??
                       assignment.officeCode ??
-                      'Office not specified';
+                      "Office not specified";
                     const officeCode =
-                      assignment.office?.officeCode ??
-                      assignment.officeCode;
+                      assignment.office?.officeCode ?? assignment.officeCode;
                     const officeLabel =
                       officeCode && officeName !== officeCode
                         ? `${officeName} (${officeCode})`
@@ -1302,7 +1169,11 @@ export default function RoutingSlipPDFV2({
                           {index + 1}. {officeLabel}
                         </Text>
                         <Text style={styles.responsibilityPerson}>
-                          Responsible Person: {displayValue(assignment.responsiblePerson, 'Not assigned')}
+                          Responsible Person:{" "}
+                          {displayValue(
+                            assignment.responsiblePerson,
+                            "Not assigned",
+                          )}
                         </Text>
                       </View>
                     );
@@ -1315,33 +1186,27 @@ export default function RoutingSlipPDFV2({
               </View>
 
               <View style={styles.statusCard}>
-                <Text style={styles.statusCardLabel}>
-                  Total Age
-                </Text>
+                <Text style={styles.statusCardLabel}>Total Age</Text>
 
                 <Text style={styles.statusCardValue}>
                   {data.totalAgeDays ?? 0} day
-                  {(data.totalAgeDays ?? 0) !== 1 ? 's' : ''}
+                  {(data.totalAgeDays ?? 0) !== 1 ? "s" : ""}
                 </Text>
               </View>
 
               <View style={styles.statusCard}>
-                <Text style={styles.statusCardLabel}>
-                  Office Age
-                </Text>
+                <Text style={styles.statusCardLabel}>Office Age</Text>
 
                 <Text style={styles.statusCardValue}>
                   {data.currentOfficeAgeDays ?? 0} day
-                  {(data.currentOfficeAgeDays ?? 0) !== 1 ? 's' : ''}
+                  {(data.currentOfficeAgeDays ?? 0) !== 1 ? "s" : ""}
                 </Text>
               </View>
             </View>
 
             <View style={styles.statusDetails}>
               <View style={styles.statusDetailItem}>
-                <Text style={styles.statusDetailLabel}>
-                  Current Status:
-                </Text>
+                <Text style={styles.statusDetailLabel}>Current Status:</Text>
 
                 <Text style={styles.statusDetailValue}>
                   {displayValue(data.currentStatus?.name)}
@@ -1349,9 +1214,7 @@ export default function RoutingSlipPDFV2({
               </View>
 
               <View style={styles.statusDetailItem}>
-                <Text style={styles.statusDetailLabel}>
-                  Tracking No.:
-                </Text>
+                <Text style={styles.statusDetailLabel}>Tracking No.:</Text>
 
                 <Text style={styles.statusDetailValue}>
                   {displayValue(data.trackingNumber)}
@@ -1373,21 +1236,21 @@ export default function RoutingSlipPDFV2({
           <View style={styles.sectionBody}>
             <View style={styles.instructionGrid}>
               <InstructionCard
-                title="Regional Executive Director"
+                title={firstInstructionTitle}
                 titleStyle={styles.redTitle}
                 cardStyle={styles.redCard}
                 actions={redActions}
               />
 
               <InstructionCard
-                title="Assistant Regional Director"
+                title={secondInstructionTitle}
                 titleStyle={styles.ardTitle}
                 cardStyle={styles.ardCard}
                 actions={ardActions}
               />
 
               <InstructionCard
-                title="Division / Office"
+                title={thirdInstructionTitle}
                 titleStyle={styles.divisionTitle}
                 cardStyle={styles.divisionCard}
                 actions={divisionActions}
@@ -1400,15 +1263,11 @@ export default function RoutingSlipPDFV2({
 
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionHeaderText}>
-              Routing History
-            </Text>
+            <Text style={styles.sectionHeaderText}>Routing History</Text>
           </View>
 
           <View style={styles.sectionBody}>
-            <RoutingHistoryTable
-              routes={data.routingHistory ?? []}
-            />
+            <RoutingHistoryTable routes={data.routingHistory ?? []} />
           </View>
         </View>
 
