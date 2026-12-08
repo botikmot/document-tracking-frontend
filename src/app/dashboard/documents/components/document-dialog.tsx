@@ -213,8 +213,7 @@ export default function DocumentDialog({
 }: Props) {
   const user = useAuthStore((state) => state.user);
 
-  console.log("user::-->>", user);
-  const officeCode = user?.offices[0].officeCode;
+  const officeCode = user?.offices?.[0]?.officeCode ?? "";
   const isRecords = officeCode === "RO-RECORDS";
 
   const initialFormData = {
